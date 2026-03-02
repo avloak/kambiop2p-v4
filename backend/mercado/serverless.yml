@@ -16,6 +16,8 @@ provider:
 functions:
   getOffers:
     handler: handler.get_offers
+    layers:
+      - arn:aws:lambda:us-east-1:770693421928:layer:Klayers-p39-bcrypt:7
     events:
       - http:
           path: offers
@@ -24,6 +26,8 @@ functions:
 
   createOffer:
     handler: handler.create_offer
+    layers:
+      - arn:aws:lambda:us-east-1:770693421928:layer:Klayers-p39-bcrypt:7
     events:
       - http:
           path: offers/create
@@ -32,6 +36,8 @@ functions:
 
   deleteOffer:
     handler: handler.delete_offer
+    layers:
+      - arn:aws:lambda:us-east-1:770693421928:layer:Klayers-p39-bcrypt:7
     events:
       - http:
           path: offers/{id}
@@ -40,6 +46,8 @@ functions:
 
   getMarketRates:
     handler: handler.get_market_rates
+    layers:
+      - arn:aws:lambda:us-east-1:770693421928:layer:Klayers-p39-bcrypt:7
     events:
       - http:
           path: market/rates
@@ -84,3 +92,12 @@ resources:
         KeySchema:
           - AttributeName: bank_name
             KeyType: HASH
+
+custom:
+  pythonRequirements:
+    dockerizePip: true
+    layer: true
+    zip: true
+    slim: true
+    strip: false
+    pythonBin: python3

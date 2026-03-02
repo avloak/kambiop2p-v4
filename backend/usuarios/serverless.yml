@@ -17,6 +17,8 @@ provider:
 functions:
   register:
     handler: handler.register
+    layers:
+      - arn:aws:lambda:us-east-1:770693421928:layer:Klayers-p39-bcrypt:7
     events:
       - http:
           path: auth/register
@@ -25,6 +27,8 @@ functions:
 
   login:
     handler: handler.login
+    layers:
+      - arn:aws:lambda:us-east-1:770693421928:layer:Klayers-p39-bcrypt:7
     events:
       - http:
           path: auth/login
@@ -33,6 +37,8 @@ functions:
 
   getProfile:
     handler: handler.get_profile
+    layers:
+      - arn:aws:lambda:us-east-1:770693421928:layer:Klayers-p39-bcrypt:7
     events:
       - http:
           path: user/profile/{id}
@@ -41,6 +47,8 @@ functions:
 
   updateReputation:
     handler: handler.update_reputation
+    layers:
+      - arn:aws:lambda:us-east-1:770693421928:layer:Klayers-p39-bcrypt:7
     events:
       - http:
           path: user/reputation
@@ -93,3 +101,12 @@ resources:
         KeySchema:
           - AttributeName: user_id
             KeyType: HASH
+
+custom:
+  pythonRequirements:
+    dockerizePip: true
+    layer: true
+    zip: true
+    slim: true
+    strip: false
+    pythonBin: python3

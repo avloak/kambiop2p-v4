@@ -16,6 +16,8 @@ provider:
 functions:
   getTrades:
     handler: handler.get_trades
+    layers:
+      - arn:aws:lambda:us-east-1:770693421928:layer:Klayers-p39-bcrypt:7
     events:
       - http:
           path: trades
@@ -24,6 +26,8 @@ functions:
 
   initiateTrade:
     handler: handler.initiate_trade
+    layers:
+      - arn:aws:lambda:us-east-1:770693421928:layer:Klayers-p39-bcrypt:7
     events:
       - http:
           path: trades/initiate
@@ -32,6 +36,8 @@ functions:
 
   confirmDeposit:
     handler: handler.confirm_deposit
+    layers:
+      - arn:aws:lambda:us-east-1:770693421928:layer:Klayers-p39-bcrypt:7
     events:
       - http:
           path: trades/{id}/confirm-deposit
@@ -40,6 +46,8 @@ functions:
 
   releaseFunds:
     handler: handler.release_funds
+    layers:
+      - arn:aws:lambda:us-east-1:770693421928:layer:Klayers-p39-bcrypt:7
     events:
       - http:
           path: trades/{id}/release-funds
@@ -48,6 +56,8 @@ functions:
 
   getBankAccounts:
     handler: handler.get_bank_accounts
+    layers:
+      - arn:aws:lambda:us-east-1:770693421928:layer:Klayers-p39-bcrypt:7
     events:
       - http:
           path: trades/bank-accounts
@@ -56,6 +66,8 @@ functions:
 
   addBankAccount:
     handler: handler.add_bank_account
+    layers:
+      - arn:aws:lambda:us-east-1:770693421928:layer:Klayers-p39-bcrypt:7
     events:
       - http:
           path: trades/bank-accounts
@@ -64,6 +76,8 @@ functions:
 
   deleteBankAccount:
     handler: handler.delete_bank_account
+    layers:
+      - arn:aws:lambda:us-east-1:770693421928:layer:Klayers-p39-bcrypt:7
     events:
       - http:
           path: trades/bank-accounts/{id}
@@ -122,3 +136,11 @@ resources:
             Projection:
               ProjectionType: ALL
 
+custom:
+  pythonRequirements:
+    dockerizePip: true
+    layer: true
+    zip: true
+    slim: true
+    strip: false
+    pythonBin: python3

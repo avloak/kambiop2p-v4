@@ -15,7 +15,6 @@ custom:
   s3Sync:
     - bucketName: ${self:custom.bucketName}
       localDir: build
-      acl: public-read
       params:
         - "*.html":
             CacheControl: 'no-cache'

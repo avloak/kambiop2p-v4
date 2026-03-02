@@ -15,9 +15,27 @@ kambiop2p-v4/
 └── README.md
 ```
 
+## ⚠️ Importante: Requisitos Previos
+
+Para que bcrypt funcione en Lambda, necesitas **Docker Desktop** instalado y corriendo:
+
+1. Descarga Docker: https://www.docker.com/products/docker-desktop/
+2. Instala y abre Docker Desktop
+3. Espera que esté listo (ícono verde)
+
+**¿No tienes Docker?** Ver alternativas en [BCRYPT_FIX.md](BCRYPT_FIX.md)
+
 ## Despliegue
 
 ### Backend (Microservicios)
+
+#### Opción 1: Script Automatizado (Recomendado)
+```bash
+# Verifica Docker y despliega todo
+.\scripts\fix-and-deploy.ps1
+```
+
+#### Opción 2: Manual
 Cada microservicio se despliega independientemente:
 
 ```bash
