@@ -1,0 +1,9 @@
+{
+  "name": "kambiop2p-disputas",
+  "version": "1.0.0",
+  "description": "Microservicio de disputas para KambioP2P",
+  "devDependencies": {
+    "serverless": "^3.37.0",
+    "serverless-python-requirements": "^6.0.0"
+  }
+}

@@ -1,0 +1,97 @@
+.my-offers-page {
+  padding-top: 40px;
+}
+
+.my-offers-page h1 {
+  color: #333;
+  margin-bottom: 24px;
+}
+
+.offers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.offer-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.offer-info {
+  flex: 1;
+}
+
+.offer-type-badge {
+  font-weight: 600;
+  color: #1890ff;
+  margin-bottom: 12px;
+}
+
+.offer-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 16px;
+}
+
+.stat label {
+  display: block;
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 4px;
+}
+
+.stat span {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.status {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.status.open {
+  background: #52c41a;
+  color: white;
+}
+
+.status.pending {
+  background: #faad14;
+  color: white;
+}
+
+.status.completed {
+  background: #1890ff;
+  color: white;
+}
+
+.offer-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (max-width: 768px) {
+  .offer-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .offer-actions {
+    flex-direction: row;
+  }
+
+  .offer-actions button {
+    flex: 1;
+  }
+
+  .offer-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+}

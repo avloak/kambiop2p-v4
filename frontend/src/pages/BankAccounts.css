@@ -1,0 +1,114 @@
+.bank-accounts-page {
+  padding-top: 40px;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.page-header h1 {
+  color: #333;
+  margin: 0;
+}
+
+.accounts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.account-card {
+  border-left: 4px solid #1890ff;
+}
+
+.account-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.bank-logo {
+  font-size: 18px;
+  font-weight: 700;
+  color: #333;
+}
+
+.btn-icon {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px 8px;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.btn-icon:hover {
+  opacity: 1;
+}
+
+.account-details {
+  margin-bottom: 16px;
+}
+
+.account-number {
+  font-size: 20px;
+  font-weight: 600;
+  color: #333;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+  font-family: monospace;
+}
+
+.account-currency {
+  color: #666;
+  font-size: 14px;
+}
+
+.account-status {
+  padding-top: 12px;
+  border-top: 1px solid #e8e8e8;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status-badge.verified {
+  background: #52c41a;
+  color: white;
+}
+
+.no-accounts {
+  text-align: center;
+  padding: 60px 20px;
+  color: #666;
+}
+
+.no-accounts p {
+  margin-bottom: 8px;
+}
+
+@media (max-width: 768px) {
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .page-header button {
+    width: 100%;
+  }
+
+  .accounts-grid {
+    grid-template-columns: 1fr;
+  }
+}

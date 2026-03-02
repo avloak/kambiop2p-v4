@@ -1,0 +1,65 @@
+org: grupo4utecv4
+app: kambiop2p
+service: kambiop2p-v4-frontend
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: us-east-1
+  stage: ${opt:stage, 'dev'}
+  iam:
+    role: arn:aws:iam::${aws:accountId}:role/LabRole
+
+custom:
+  bucketName: kambiop2p-v4-frontend-${self:provider.stage}
+  s3Sync:
+    - bucketName: ${self:custom.bucketName}
+      localDir: build
+      acl: public-read
+      params:
+        - "*.html":
+            CacheControl: 'no-cache'
+        - "*.js":
+            CacheControl: 'max-age=31536000'
+        - "*.css":
+            CacheControl: 'max-age=31536000'
+
+resources:
+  Resources:
+    WebsiteBucket:
+      Type: AWS::S3::Bucket
+      Properties:
+        BucketName: ${self:custom.bucketName}
+        PublicAccessBlockConfiguration:
+          BlockPublicAcls: false
+          BlockPublicPolicy: false
+          IgnorePublicAcls: false
+          RestrictPublicBuckets: false
+        WebsiteConfiguration:
+          IndexDocument: index.html
+          ErrorDocument: index.html
+    
+    WebsiteBucketPolicy:
+      Type: AWS::S3::BucketPolicy
+      Properties:
+        Bucket: ${self:custom.bucketName}
+        PolicyDocument:
+          Statement:
+            - Sid: PublicReadGetObject
+              Effect: Allow
+              Principal: "*"
+              Action:
+                - s3:GetObject
+              Resource: "arn:aws:s3:::${self:custom.bucketName}/*"
+
+  Outputs:
+    WebsiteURL:
+      Value: !GetAtt WebsiteBucket.WebsiteURL
+      Description: URL del sitio web
+    
+    BucketName:
+      Value: ${self:custom.bucketName}
+      Description: Nombre del bucket S3
+
+plugins:
+  - serverless-s3-sync

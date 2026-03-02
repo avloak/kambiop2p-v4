@@ -1,0 +1,124 @@
+org: grupo4utecv4
+app: kambiop2p
+service: kambiop2p-transacciones
+
+provider:
+  name: aws
+  runtime: python3.9
+  region: us-east-1
+  stage: ${opt:stage, 'dev'}
+  iam:
+    role: arn:aws:iam::${aws:accountId}:role/LabRole
+  environment:
+    TRADES_TABLE: ${self:service}-trades-${self:provider.stage}
+    BANK_ACCOUNTS_TABLE: ${self:service}-bank-accounts-${self:provider.stage}
+
+functions:
+  getTrades:
+    handler: handler.get_trades
+    events:
+      - http:
+          path: trades
+          method: get
+          cors: true
+
+  initiateTrade:
+    handler: handler.initiate_trade
+    events:
+      - http:
+          path: trades/initiate
+          method: post
+          cors: true
+
+  confirmDeposit:
+    handler: handler.confirm_deposit
+    events:
+      - http:
+          path: trades/{id}/confirm-deposit
+          method: post
+          cors: true
+
+  releaseFunds:
+    handler: handler.release_funds
+    events:
+      - http:
+          path: trades/{id}/release-funds
+          method: post
+          cors: true
+
+  getBankAccounts:
+    handler: handler.get_bank_accounts
+    events:
+      - http:
+          path: trades/bank-accounts
+          method: get
+          cors: true
+
+  addBankAccount:
+    handler: handler.add_bank_account
+    events:
+      - http:
+          path: trades/bank-accounts
+          method: post
+          cors: true
+
+  deleteBankAccount:
+    handler: handler.delete_bank_account
+    events:
+      - http:
+          path: trades/bank-accounts/{id}
+          method: delete
+          cors: true
+
+resources:
+  Resources:
+    TradesTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:provider.environment.TRADES_TABLE}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: id
+            AttributeType: S
+          - AttributeName: buyer_id
+            AttributeType: S
+          - AttributeName: seller_id
+            AttributeType: S
+        KeySchema:
+          - AttributeName: id
+            KeyType: HASH
+        GlobalSecondaryIndexes:
+          - IndexName: buyer-index
+            KeySchema:
+              - AttributeName: buyer_id
+                KeyType: HASH
+            Projection:
+              ProjectionType: ALL
+          - IndexName: seller-index
+            KeySchema:
+              - AttributeName: seller_id
+                KeyType: HASH
+            Projection:
+              ProjectionType: ALL
+
+    BankAccountsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:provider.environment.BANK_ACCOUNTS_TABLE}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: id
+            AttributeType: S
+          - AttributeName: user_id
+            AttributeType: S
+        KeySchema:
+          - AttributeName: id
+            KeyType: HASH
+        GlobalSecondaryIndexes:
+          - IndexName: user-index
+            KeySchema:
+              - AttributeName: user_id
+                KeyType: HASH
+            Projection:
+              ProjectionType: ALL
+

@@ -1,0 +1,9 @@
+{
+  "name": "kambiop2p-mercado",
+  "version": "1.0.0",
+  "description": "Microservicio de mercado para KambioP2P",
+  "devDependencies": {
+    "serverless": "^3.37.0",
+    "serverless-python-requirements": "^6.0.0"
+  }
+}

@@ -1,0 +1,224 @@
+.market-page {
+  padding-top: 40px;
+}
+
+.market-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.market-header h1 {
+  color: #333;
+  margin: 0;
+}
+
+.market-filters {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  padding: 10px 20px;
+  border: 2px solid #d9d9d9;
+  background: white;
+  border-radius: 6px;
+  font-weight: 600;
+  color: #666;
+  transition: all 0.2s;
+}
+
+.filter-btn:hover {
+  border-color: #1890ff;
+  color: #1890ff;
+}
+
+.filter-btn.active {
+  border-color: #1890ff;
+  background: #1890ff;
+  color: white;
+}
+
+.offers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.offer-card {
+  position: relative;
+}
+
+.offer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.offer-type {
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.offer-type.buy {
+  background: #e6f7ff;
+  color: #0050b3;
+}
+
+.offer-type.sell {
+  background: #fff7e6;
+  color: #d48806;
+}
+
+.offer-currency {
+  font-weight: 700;
+  color: #333;
+  font-size: 16px;
+}
+
+.offer-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.offer-amount label,
+.offer-rate label {
+  display: block;
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 4px;
+}
+
+.offer-amount span,
+.offer-rate span {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+  color: #333;
+}
+
+.offer-user {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.user-link {
+  color: #1890ff;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.user-link:hover {
+  text-decoration: underline;
+}
+
+.user-reputation {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rating {
+  font-weight: 600;
+  color: #333;
+}
+
+.own-offer-badge {
+  text-align: center;
+  padding: 8px;
+  background: #f0f0f0;
+  color: #666;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.no-offers {
+  text-align: center;
+  padding: 60px 20px;
+  color: #666;
+}
+
+.no-offers p {
+  margin-bottom: 8px;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.modal-content {
+  max-width: 500px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-content h2 {
+  color: #333;
+  margin-bottom: 8px;
+}
+
+.modal-subtitle {
+  color: #666;
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.offer-preview {
+  padding: 12px;
+  background: #f0f9ff;
+  border-radius: 4px;
+  margin-bottom: 20px;
+  text-align: center;
+  color: #0050b3;
+}
+
+.modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 768px) {
+  .market-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .market-header button {
+    width: 100%;
+  }
+
+  .offers-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-actions {
+    grid-template-columns: 1fr;
+  }
+}
