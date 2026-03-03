@@ -11,9 +11,14 @@ const Profile = ({ currentUser }) => {
   const [showRatingModal, setShowRatingModal] = useState(false);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
+  const [wallet, setWallet] = useState(null);
+  const [walletLoading, setWalletLoading] = useState(true);
+  const [showDepositModal, setShowDepositModal] = useState(false);
+  const [depositAmount, setDepositAmount] = useState('');
 
   useEffect(() => {
     loadProfile();
+    loadWallet();
   }, [userId]);
 
   const loadProfile = async () => {
@@ -25,6 +30,53 @@ const Profile = ({ currentUser }) => {
       alert('Error al cargar perfil');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadWallet = async () => {
+    setWalletLoading(true);
+    try {
+      const response = await axios.get(`${API_CONFIG.usuarios}/wallets/${userId}`);
+      setWallet(response.data.wallet);
+    } catch (err) {
+      console.error('Error cargando wallet:', err);
+      setWallet(null);
+    } finally {
+      setWalletLoading(false);
+    }
+  };
+
+  const handleActivateWallet = async () => {
+    try {
+      await axios.post(`${API_CONFIG.usuarios}/wallets/activate`, {
+        user_id: userId,
+        currency: wallet?.currency || 'USD'
+      });
+      alert('Wallet activada con éxito');
+      loadWallet();
+    } catch (err) {
+      alert(err.response?.data?.message || 'No se pudo activar la wallet');
+    }
+  };
+
+  const handleDepositFunds = async (e) => {
+    e.preventDefault();
+    if (!depositAmount || Number(depositAmount) <= 0) {
+      alert('Ingresa un monto válido');
+      return;
+    }
+
+    try {
+      await axios.post(`${API_CONFIG.usuarios}/wallets/deposit`, {
+        user_id: userId,
+        amount: Number(depositAmount)
+      });
+      alert('Depósito exitoso');
+      setShowDepositModal(false);
+      setDepositAmount('');
+      loadWallet();
+    } catch (err) {
+      alert(err.response?.data?.message || 'No se pudo cargar el saldo');
     }
   };
 
@@ -128,6 +180,57 @@ const Profile = ({ currentUser }) => {
             ✓ Usuario verificado
           </div>
         )}
+
+        <div className="wallet-card card">
+          <div className="wallet-header">
+            <div>
+              <h2>Wallet Kambio</h2>
+              <p>Habilita liquidaciones instantáneas entre usuarios</p>
+            </div>
+            <span className={`wallet-status ${wallet?.is_active ? 'active' : 'inactive'}`}>
+              {wallet?.is_active ? 'ACTIVA' : 'INACTIVA'}
+            </span>
+          </div>
+
+          {walletLoading ? (
+            <div className="loading">Cargando wallet...</div>
+          ) : wallet ? (
+            <>
+              <div className="wallet-balance">
+                <label>Saldo disponible</label>
+                <span>
+                  ${parseFloat(wallet.balance || 0).toFixed(2)} {wallet.currency || 'USD'}
+                </span>
+              </div>
+
+              <div className="wallet-actions">
+                {currentUser?.id === userId && !wallet.is_active && (
+                  <button className="btn btn-success" onClick={handleActivateWallet}>
+                    Activar wallet
+                  </button>
+                )}
+
+                {currentUser?.id === userId && wallet.is_active && (
+                  <>
+                    <button 
+                      className="btn btn-primary"
+                      onClick={() => setShowDepositModal(true)}
+                    >
+                      Depositar fondos
+                    </button>
+                    <small className="wallet-hint">
+                      Usa fondos disponibles para publicar ofertas y liquidar al instante.
+                    </small>
+                  </>
+                )}
+              </div>
+            </>
+          ) : (
+            <div className="alert alert-error">
+              No encontramos la wallet del usuario.
+            </div>
+          )}
+        </div>
       </div>
       
       {showRatingModal && (
@@ -185,6 +288,39 @@ const Profile = ({ currentUser }) => {
                   className="btn btn-success"
                 >
                   Enviar Calificación
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {showDepositModal && (
+        <div className="modal-overlay" onClick={() => setShowDepositModal(false)}>
+          <div className="modal-content card" onClick={(e) => e.stopPropagation()}>
+            <h2>Depositar a tu wallet</h2>
+            <form onSubmit={handleDepositFunds}>
+              <div className="form-group">
+                <label>Monto</label>
+                <input
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  value={depositAmount}
+                  onChange={(e) => setDepositAmount(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="modal-actions">
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => setShowDepositModal(false)}
+                >
+                  Cancelar
+                </button>
+                <button type="submit" className="btn btn-success">
+                  Depositar
                 </button>
               </div>
             </form>

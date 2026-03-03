@@ -13,6 +13,7 @@ provider:
     USERS_TABLE: ${self:service}-users-${self:provider.stage}
     PROFILES_TABLE: ${self:service}-profiles-${self:provider.stage}
     REPUTATION_TABLE: ${self:service}-reputation-${self:provider.stage}
+    WALLETS_TABLE: ${self:service}-wallets-${self:provider.stage}
 
 functions:
   register:
@@ -55,6 +56,36 @@ functions:
           method: patch
           cors: true
 
+  getWallet:
+    handler: handler.get_wallet
+    layers:
+      - arn:aws:lambda:us-east-1:770693421928:layer:Klayers-p39-bcrypt:7
+    events:
+      - http:
+          path: wallets/{id}
+          method: get
+          cors: true
+
+  activateWallet:
+    handler: handler.activate_wallet
+    layers:
+      - arn:aws:lambda:us-east-1:770693421928:layer:Klayers-p39-bcrypt:7
+    events:
+      - http:
+          path: wallets/activate
+          method: post
+          cors: true
+
+  depositWallet:
+    handler: handler.deposit_wallet
+    layers:
+      - arn:aws:lambda:us-east-1:770693421928:layer:Klayers-p39-bcrypt:7
+    events:
+      - http:
+          path: wallets/deposit
+          method: post
+          cors: true
+
 resources:
   Resources:
     UsersTable:
@@ -94,6 +125,18 @@ resources:
       Type: AWS::DynamoDB::Table
       Properties:
         TableName: ${self:provider.environment.REPUTATION_TABLE}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: user_id
+            AttributeType: S
+        KeySchema:
+          - AttributeName: user_id
+            KeyType: HASH
+
+    WalletsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:provider.environment.WALLETS_TABLE}
         BillingMode: PAY_PER_REQUEST
         AttributeDefinitions:
           - AttributeName: user_id

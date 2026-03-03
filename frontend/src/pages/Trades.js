@@ -9,6 +9,7 @@ const Trades = ({ user }) => {
   const [selectedTrade, setSelectedTrade] = useState(null);
   const [showDisputeModal, setShowDisputeModal] = useState(false);
   const [disputeReason, setDisputeReason] = useState('');
+  const [ratingDrafts, setRatingDrafts] = useState({});
 
   useEffect(() => {
     loadTrades();
@@ -88,6 +89,103 @@ const Trades = ({ user }) => {
     return diffMinutes > 15 && trade.escrow_status !== 'COMPLETED';
   };
 
+  const getRatingDraft = (tradeId) => ({
+    rating: 5,
+    comment: '',
+    ...ratingDrafts[tradeId]
+  });
+
+  const updateRatingDraft = (tradeId, updates) => {
+    setRatingDrafts(prev => {
+      const previousDraft = prev[tradeId] || { rating: 5, comment: '' };
+      return {
+        ...prev,
+        [tradeId]: {
+          ...previousDraft,
+          ...updates
+        }
+      };
+    });
+  };
+
+  const handleSubmitRating = async (tradeId) => {
+    const draft = getRatingDraft(tradeId);
+    try {
+      await axios.post(`${API_CONFIG.transacciones}/trades/${tradeId}/rate`, {
+        rater_id: user.id,
+        rating: draft.rating,
+        comment: draft.comment
+      });
+      alert('¡Gracias! Tu calificación fue registrada.');
+      loadTrades();
+    } catch (err) {
+      alert(err.response?.data?.message || 'Error al registrar calificación');
+    }
+  };
+
+  const renderRatingSection = (trade) => {
+    if (trade.escrow_status !== 'COMPLETED') {
+      return null;
+    }
+
+    const isBuyer = trade.buyer_id === user.id;
+    const myRating = isBuyer ? trade.buyer_rating_value : trade.seller_rating_value;
+    const theirRating = isBuyer ? trade.seller_rating_value : trade.buyer_rating_value;
+    const counterpartLabel = isBuyer ? 'vendedor' : 'comprador';
+
+    if (myRating) {
+      return (
+        <div className="rating-section">
+          <div className="rating-summary alert alert-success">
+            Calificaste al {counterpartLabel} con {myRating} ⭐
+          </div>
+          {theirRating && (
+            <div className="rating-summary alert alert-info">
+              Tu contraparte te calificó con {theirRating} ⭐
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const draft = getRatingDraft(trade.id);
+
+    return (
+      <div className="rating-section">
+        <h4>Califica al {counterpartLabel}</h4>
+        <div className="rating-stars">
+          {[1, 2, 3, 4, 5].map(star => (
+            <button
+              key={star}
+              type="button"
+              className={star <= draft.rating ? 'active' : ''}
+              onClick={() => updateRatingDraft(trade.id, { rating: star })}
+            >
+              ★
+            </button>
+          ))}
+        </div>
+        <textarea
+          rows="3"
+          placeholder="Comentario opcional"
+          value={draft.comment}
+          onChange={(e) => updateRatingDraft(trade.id, { comment: e.target.value })}
+        ></textarea>
+        <button
+          className="btn btn-primary"
+          onClick={() => handleSubmitRating(trade.id)}
+        >
+          Enviar calificación
+        </button>
+        {theirRating && (
+          <small className="rating-hint">
+            Tu contraparte ya te calificó con {theirRating} ⭐
+          </small>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className="page-container trades-page">
       <h1>Mis Transacciones</h1>
@@ -107,9 +205,14 @@ const Trades = ({ user }) => {
             <div key={trade.id} className="trade-card card">
               <div className="trade-header">
                 <h3>Transacción #{trade.id.substring(0, 8)}</h3>
-                <span className={`trade-status ${trade.escrow_status.toLowerCase()}`}>
-                  {trade.escrow_status}
-                </span>
+                <div className="trade-header-meta">
+                  <span className={`settlement-mode ${trade.settlement_mode?.toLowerCase() || 'escrow'}`}>
+                    {trade.settlement_mode === 'WALLET' ? 'Wallet interno' : 'Fondos en custodia'}
+                  </span>
+                  <span className={`trade-status ${trade.escrow_status.toLowerCase()}`}>
+                    {trade.escrow_status}
+                  </span>
+                </div>
               </div>
               
               <div className="trade-details">
@@ -143,6 +246,12 @@ const Trades = ({ user }) => {
               {trade.escrow_status === 'PENDING' && trade.seller_id === user.id && (
                 <div className="alert alert-warning">
                   ✅ Tu oferta fue aceptada. Espera la confirmación del depósito para poder liberar los fondos manualmente.
+                </div>
+              )}
+
+              {trade.settlement_mode === 'WALLET' && (
+                <div className="alert alert-success">
+                  🔐 Liquidación automática: los fondos se movieron entre wallets apenas se aceptó la oferta.
                 </div>
               )}
               
@@ -187,6 +296,8 @@ const Trades = ({ user }) => {
                   ✅ Transacción completada con éxito
                 </div>
               )}
+
+              {renderRatingSection(trade)}
             </div>
           ))}
         </div>

@@ -10,7 +10,8 @@ const BankAccounts = ({ user }) => {
   const [newAccount, setNewAccount] = useState({
     bank_name: 'BCP',
     account_number: '',
-    currency_type: 'PEN'
+    currency_type: 'PEN',
+    available_funds: ''
   });
   const [error, setError] = useState('');
 
@@ -21,6 +22,7 @@ const BankAccounts = ({ user }) => {
   }, [user]);
 
   const loadAccounts = async () => {
+    if (!user) return;
     try {
       const response = await axios.get(`${API_CONFIG.transacciones}/trades/bank-accounts`, {
         params: { user_id: user.id }
@@ -42,6 +44,11 @@ const BankAccounts = ({ user }) => {
       return;
     }
 
+    if (newAccount.available_funds === '' || Number(newAccount.available_funds) < 0) {
+      setError('Ingresa los fondos declarados de la cuenta');
+      return;
+    }
+
     try {
       await axios.post(`${API_CONFIG.transacciones}/trades/bank-accounts`, {
         user_id: user.id,
@@ -49,7 +56,7 @@ const BankAccounts = ({ user }) => {
       });
       
       setShowAddModal(false);
-      setNewAccount({ bank_name: 'BCP', account_number: '', currency_type: 'PEN' });
+      setNewAccount({ bank_name: 'BCP', account_number: '', currency_type: 'PEN', available_funds: '' });
       loadAccounts();
       alert('Cuenta bancaria agregada con éxito');
     } catch (err) {
@@ -84,8 +91,8 @@ const BankAccounts = ({ user }) => {
       </div>
       
       <div className="alert alert-info">
-        Vincula tus cuentas bancarias para facilitar los retiros de fondos. 
-        Soportamos BCP, Interbank, BBVA y Scotiabank.
+        Vincula tus cuentas bancarias para facilitar retiros y habilitar el modo custodia
+        cuando la contraparte no tenga wallet. Soportamos BCP, Interbank, BBVA y Scotiabank.
       </div>
       
       {loading ? (
@@ -114,10 +121,16 @@ const BankAccounts = ({ user }) => {
               
               <div className="account-details">
                 <div className="account-number">
-                  {account.account_number.replace(/(.{4})/g, '$1 ').trim()}
+                  {(account.account_number || '').replace(/(.{4})/g, '$1 ').trim()}
                 </div>
                 <div className="account-currency">
                   Moneda: <strong>{account.currency_type}</strong>
+                </div>
+                <div className="account-funds">
+                  Fondos declarados: <strong>
+                    {account.currency_type === 'USD' ? '$' : 'S/'}
+                    {parseFloat(account.available_funds || 0).toFixed(2)}
+                  </strong>
                 </div>
               </div>
               
@@ -136,7 +149,7 @@ const BankAccounts = ({ user }) => {
           <div className="modal-content card" onClick={(e) => e.stopPropagation()}>
             <h2>Agregar Cuenta Bancaria</h2>
             <p className="modal-subtitle">
-              Vincula una cuenta para recibir transferencias
+              Vincula una cuenta para recibir transferencias y validar los fondos disponibles
             </p>
             
             {error && (
@@ -179,6 +192,22 @@ const BankAccounts = ({ user }) => {
                   <option value="PEN">Soles (PEN)</option>
                   <option value="USD">Dólares (USD)</option>
                 </select>
+              </div>
+
+              <div className="form-group">
+                <label>Fondos disponibles</label>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder="5000"
+                  value={newAccount.available_funds}
+                  onChange={(e) => setNewAccount({...newAccount, available_funds: e.target.value})}
+                  required
+                />
+                <small className="input-hint">
+                  Declaramos este monto para validar transferencias bajo custodia.
+                </small>
               </div>
               
               <div className="modal-actions">

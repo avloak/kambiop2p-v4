@@ -13,6 +13,8 @@ provider:
     TRADES_TABLE: ${self:service}-trades-${self:provider.stage}
     BANK_ACCOUNTS_TABLE: ${self:service}-bank-accounts-${self:provider.stage}
     OFFERS_TABLE: kambiop2p-mercado-offers-${self:provider.stage}
+    WALLETS_TABLE: kambiop2p-usuarios-wallets-${self:provider.stage}
+    REPUTATION_TABLE: kambiop2p-usuarios-reputation-${self:provider.stage}
 
 functions:
   getTrades:
@@ -52,6 +54,16 @@ functions:
     events:
       - http:
           path: trades/{id}/release-funds
+          method: post
+          cors: true
+
+  rateTrade:
+    handler: handler.rate_trade
+    layers:
+      - arn:aws:lambda:us-east-1:770693421928:layer:Klayers-p39-bcrypt:7
+    events:
+      - http:
+          path: trades/{id}/rate
           method: post
           cors: true
 

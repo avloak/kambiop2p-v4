@@ -144,6 +144,77 @@
   margin-top: 8px;
 }
 
+.wallet-card {
+  margin-top: 24px;
+  padding: 24px;
+}
+
+.wallet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.wallet-header h2 {
+  margin: 0;
+  color: #333;
+}
+
+.wallet-header p {
+  margin: 4px 0 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.wallet-status {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: white;
+}
+
+.wallet-status.active {
+  background: #52c41a;
+}
+
+.wallet-status.inactive {
+  background: #faad14;
+}
+
+.wallet-balance {
+  background: #fafafa;
+  border-radius: 8px;
+  padding: 16px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.wallet-balance label {
+  display: block;
+  color: #666;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.wallet-balance span {
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.wallet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: center;
+}
+
+.wallet-hint {
+  color: #888;
+  font-size: 12px;
+}
+
 @media (max-width: 768px) {
   .avatar-circle {
     width: 100px;
