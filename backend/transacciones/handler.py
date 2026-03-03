@@ -4,10 +4,12 @@ import uuid
 from datetime import datetime
 from decimal import Decimal
 import boto3
+from botocore.exceptions import ClientError
 
 dynamodb = boto3.resource('dynamodb')
 trades_table = dynamodb.Table(os.environ['TRADES_TABLE'])
 bank_accounts_table = dynamodb.Table(os.environ['BANK_ACCOUNTS_TABLE'])
+offers_table = dynamodb.Table(os.environ['OFFERS_TABLE'])
 
 
 def cors_response(status_code, body):
@@ -84,12 +86,35 @@ def initiate_trade(event, context):
         
         if not all([offer_id, buyer_id]):
             return cors_response(400, {'message': 'Faltan campos requeridos'})
-        
-        # En producción, obtener datos de la oferta del servicio de mercado
-        # Por ahora simulamos
-        seller_id = 'seller-' + str(uuid.uuid4())[:8]
-        amount = Decimal('100.00')
-        rate = Decimal('3.735')
+
+        # Obtener información real de la oferta en el mercado
+        offer_response = offers_table.get_item(Key={'id': offer_id})
+        if 'Item' not in offer_response:
+            return cors_response(404, {'message': 'Oferta no encontrada'})
+
+        offer = offer_response['Item']
+        seller_id = offer.get('user_id')
+
+        if not seller_id:
+            return cors_response(400, {'message': 'La oferta no tiene vendedor asociado'})
+
+        if seller_id == buyer_id:
+            return cors_response(400, {'message': 'No puedes aceptar tu propia oferta'})
+
+        if offer.get('status') != 'OPEN':
+            return cors_response(400, {'message': 'La oferta ya no está disponible'})
+
+        amount = offer.get('amount')
+        rate = offer.get('rate')
+        currency = offer.get('currency', 'USD')
+
+        if amount is None or rate is None:
+            return cors_response(400, {'message': 'La oferta no tiene monto o tipo de cambio válidos'})
+
+        if not isinstance(amount, Decimal):
+            amount = Decimal(str(amount))
+        if not isinstance(rate, Decimal):
+            rate = Decimal(str(rate))
         
         # Crear trade
         trade_id = str(uuid.uuid4())
@@ -101,11 +126,32 @@ def initiate_trade(event, context):
             'escrow_status': 'PENDING',
             'amount_fiat': amount,
             'rate': rate,
+            'currency': currency,
             'created_at': datetime.utcnow().isoformat(),
             'updated_at': datetime.utcnow().isoformat()
         }
         
         trades_table.put_item(Item=trade_data)
+
+        # Bloquear la oferta para que no pueda ser tomada por otros usuarios
+        try:
+            offers_table.update_item(
+                Key={'id': offer_id},
+                UpdateExpression='SET #status = :locked, current_trade_id = :trade_id, updated_at = :updated',
+                ConditionExpression='#status = :open',
+                ExpressionAttributeNames={'#status': 'status'},
+                ExpressionAttributeValues={
+                    ':locked': 'IN_ESCROW',
+                    ':trade_id': trade_id,
+                    ':updated': datetime.utcnow().isoformat(),
+                    ':open': 'OPEN'
+                }
+            )
+        except ClientError as e:
+            if e.response['Error']['Code'] == 'ConditionalCheckFailedException':
+                trades_table.delete_item(Key={'id': trade_id})
+                return cors_response(409, {'message': 'La oferta ya fue tomada por otro usuario'})
+            raise
         
         return cors_response(200, {
             'message': 'Transacción iniciada',

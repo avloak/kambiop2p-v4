@@ -139,6 +139,12 @@ const Trades = ({ user }) => {
                   <strong>Vendedor:</strong> {trade.seller_id === user.id ? 'Tú' : `Usuario ${trade.seller_id}`}
                 </div>
               </div>
+
+              {trade.escrow_status === 'PENDING' && trade.seller_id === user.id && (
+                <div className="alert alert-warning">
+                  ✅ Tu oferta fue aceptada. Espera la confirmación del depósito para poder liberar los fondos manualmente.
+                </div>
+              )}
               
               {trade.escrow_status === 'PENDING' && trade.buyer_id === user.id && (
                 <div className="trade-actions">

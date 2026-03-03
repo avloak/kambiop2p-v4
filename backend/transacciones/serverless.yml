@@ -12,6 +12,7 @@ provider:
   environment:
     TRADES_TABLE: ${self:service}-trades-${self:provider.stage}
     BANK_ACCOUNTS_TABLE: ${self:service}-bank-accounts-${self:provider.stage}
+    OFFERS_TABLE: kambiop2p-mercado-offers-${self:provider.stage}
 
 functions:
   getTrades:
